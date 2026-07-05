@@ -1,8 +1,8 @@
-# Sharing Vision Test — Frontend
+# Test — Frontend
 
-Frontend buat test Sharing Vision 2023 — dashboard sederhana buat kelola artikel: All Posts, Add New, Edit, sama Preview blog publik.
+Frontend buat test dashboard sederhana buat kelola artikel: All Posts, Add New, Edit, sama Preview blog publik.
 
-HTML/CSS/JS biasa, tanpa build step, tanpa framework. Tampilannya bergaya "indeks koran": serif, garis tipis, small caps.
+HTML/CSS/JS.
 
 Backend-nya ada di repo sendiri: [submission-sharing-vision-test-be-1](https://github.com/aryahdyt/submission-sharing-vision-test-be-1).
 
@@ -51,8 +51,6 @@ python3 -m http.server 5500
 ```
 Buka `http://localhost:5500`. `app.js` udah otomatis nembak ke `http://localhost:8080` kalau diakses dari localhost, jadi gak perlu ubah apa-apa buat run lokal.
 
-## Nunjuk ke backend yang beda
-
 Kalau backend-nya udah di-deploy (bukan localhost), edit baris ini di `app.js`:
 
 ```js
@@ -62,9 +60,3 @@ const API_BASE = window.location.hostname === "localhost" || window.location.hos
 ```
 
 Ganti `REPLACE-WITH-YOUR-BACKEND-URL` dengan URL backend yang sudah live.
-
-## Deploy gratis ke GitHub Pages
-
-1. Repo Settings → Pages → source: branch `main`, folder root (`/`).
-2. Pastikan `API_BASE` di `app.js` udah nunjuk ke backend yang live (lihat bagian di atas).
-3. Selesai — GitHub bakal kasih URL publiknya otomatis.
