@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Edit Article - Sharing Vision Blog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="wordmark" href="index.html">Sharing Vision</a>
+    <nav>
+      <a href="index.html" class="active">All Posts</a>
+      <a href="add.html">Add New</a>
+      <a href="preview.html">Preview</a>
+    </nav>
+  </header>
+
+  <h1>Edit Article</h1>
+
+  <p class="notice" id="error"></p>
+
+  <form id="form">
+    <label>Title
+      <input type="text" id="title">
+      <small class="hint">Minimal 20 karakter</small>
+    </label>
+    <label>Content
+      <textarea id="content" rows="8"></textarea>
+      <small class="hint">Minimal 200 karakter</small>
+    </label>
+    <label>Category
+      <input type="text" id="category">
+      <small class="hint">Minimal 3 karakter</small>
+    </label>
+    <div class="btn-group">
+      <button type="button" class="btn" id="draft">Draft</button>
+      <button type="button" class="btn primary" id="publish">Publish</button>
+    </div>
+  </form>
+</div>
+
+<script src="app.js"></script>
+<script>
+const id = qs("id");
+const errEl = document.getElementById("error");
+
+async function load() {
+  try {
+    const post = await apiFetch(`/article/${id}`);
+    document.getElementById("title").value = post.title;
+    document.getElementById("content").value = post.content;
+    document.getElementById("category").value = post.category;
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.style.display = "block";
+  }
+}
+
+async function submit(status) {
+  errEl.style.display = "none";
+  try {
+    await apiFetch(`/article/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        title: document.getElementById("title").value,
+        content: document.getElementById("content").value,
+        category: document.getElementById("category").value,
+        status,
+      }),
+    });
+    window.location.href = "index.html";
+  } catch (e) {
+    const fields = e.fields ? Object.entries(e.fields).map(([k, v]) => `${k}: ${v}`).join(" | ") : "";
+    errEl.textContent = fields || e.message;
+    errEl.style.display = "block";
+  }
+}
+
+document.getElementById("draft").addEventListener("click", () => submit("draft"));
+document.getElementById("publish").addEventListener("click", () => submit("publish"));
+
+if (!id) {
+  errEl.textContent = "Missing ?id= in URL";
+  errEl.style.display = "block";
+} else {
+  load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>All Posts - Sharing Vision Blog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="wordmark" href="index.html">Sharing Vision</a>
+    <nav>
+      <a href="index.html" class="active">All Posts</a>
+      <a href="add.html">Add New</a>
+      <a href="preview.html">Preview</a>
+    </nav>
+  </header>
+
+  <h1>All Posts</h1>
+
+  <div class="tabs" id="tabs">
+    <button data-status="publish">Published</button>
+    <button data-status="draft">Drafts</button>
+    <button data-status="thrash">Trashed</button>
+  </div>
+
+  <p class="notice" id="error"></p>
+
+  <table>
+    <thead><tr><th>Title</th><th>Category</th><th>Action</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="3">Loading&hellip;</td></tr></tbody>
+  </table>
+</div>
+
+<script src="app.js"></script>
+<script>
+let posts = [];
+let activeTab = "publish";
+
+async function load() {
+  try {
+    posts = await fetchAllPosts();
+    render();
+  } catch (e) {
+    document.getElementById("error").textContent = e.message;
+    document.getElementById("error").style.display = "block";
+  }
+}
+
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => {
+    b.setAttribute("aria-current", b.dataset.status === activeTab ? "true" : "false");
+  });
+
+  const rows = document.getElementById("rows");
+  const filtered = posts.filter(p => p.status === activeTab);
+
+  if (filtered.length === 0) {
+    rows.innerHTML = `<tr><td colspan="3" class="empty">No articles.</td></tr>`;
+    return;
+  }
+
+  rows.innerHTML = filtered.map(p => `
+    <tr>
+      <td>${escapeHtml(p.title)}</td>
+      <td class="category">${escapeHtml(p.category)}</td>
+      <td class="actions">
+        <a href="edit.html?id=${p.id}">Edit</a>
+        <span class="sep">&middot;</span>
+        <button class="trash" data-trash="${p.id}">Trash</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("tabs").addEventListener("click", (e) => {
+  if (e.target.dataset.status) {
+    activeTab = e.target.dataset.status;
+    render();
+  }
+});
+
+document.getElementById("rows").addEventListener("click", async (e) => {
+  const id = e.target.dataset.trash;
+  if (!id) return;
+  const post = posts.find(p => p.id == id);
+  try {
+    await apiFetch(`/article/${id}`, {
+      method: "PUT",
+      body: JSON.stringify({ ...post, status: "thrash" }),
+    });
+    post.status = "thrash";
+    render();
+  } catch (err) {
+    alert(err.message);
+  }
+});
+
+load();
+</script>
+</body>
+</html>
